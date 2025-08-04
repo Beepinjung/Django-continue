@@ -1,0 +1,313 @@
+{% extends "base.html" %} {% block content %}
+<style>
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+  @keyframes gradientFlow {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+  .gradient-animate {
+    background-size: 400% 400%;
+    animation: gradientFlow 15s ease infinite;
+  }
+  .auth-card {
+    perspective: 1000px;
+  }
+  .auth-card-inner {
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+  .auth-card:hover .auth-card-inner {
+    transform: rotateY(5deg) rotateX(5deg);
+  }
+  .input-highlight {
+    transition: all 0.3s ease;
+  }
+  .input-highlight:focus {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+  }
+</style>
+
+<div class="min-h-screen flex items-center justify-center p-4">
+  <!-- Floating Particles Background -->
+  <div id="particles-js" class="fixed inset-0 -z-10"></div>
+
+  <!-- 3D Animated Card -->
+  <div class="auth-card max-w-md w-full">
+    <div
+      class="auth-card-inner relative glass overflow-hidden rounded-2xl shadow-2xl"
+    >
+      <!-- Animated Gradient Border -->
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-20 gradient-animate"
+      ></div>
+
+      <div class="relative p-10">
+        <!-- Floating Logo -->
+        <div class="flex justify-center mb-8 animate-float">
+          <div
+            class="p-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full shadow-xl"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-12 w-12 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <h2
+          class="text-center text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-purple-500 mb-2"
+        >
+          Create Account
+        </h2>
+        <p class="text-center text-gray-300 mb-8">Join our community</p>
+
+        {% if form.errors %}
+        <div
+          class="animate__animated animate__headShake mb-6 p-4 bg-red-900/30 text-red-300 rounded-lg border border-red-700/50 text-center"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6 inline-block mr-2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          Please correct the errors below
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-6">
+          {% csrf_token %} {% for field in form %}
+          <div>
+            <label
+              for="{{ field.id_for_label }}"
+              class="block text-sm font-medium text-gray-300 mb-2"
+            >
+              {{ field.label }} {% if field.field.required %}<span
+                class="text-red-500 ml-1"
+                >*</span
+              >{% endif %}
+            </label>
+            <input
+              type="{% if 'password' in field.name %}password{% else %}text{% endif %}"
+              name="{{ field.name }}"
+              id="{{ field.id_for_label }}"
+              class="input-highlight w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
+              {%
+              if
+              field.value
+              %}value="{{ field.value }}"
+              {%
+              endif
+              %}
+              {%
+              if
+              field.field.required
+              %}required{%
+              endif
+              %}
+              autocomplete="{% if 'password' in field.name %}new-password{% else %}off{% endif %}"
+              placeholder="Enter your {{ field.label|lower }}"
+            />
+            {% if field.errors %}
+            <p class="text-red-400 text-sm mt-1">{{ field.errors.0 }}</p>
+            {% elif field.help_text %}
+            <p class="text-gray-400 text-sm mt-1">{{ field.help_text }}</p>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <!-- Terms Checkbox -->
+          <div class="flex items-start">
+            <div class="flex items-center h-5">
+              <input
+                id="terms"
+                name="terms"
+                type="checkbox"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700"
+                required
+              />
+            </div>
+            <div class="ml-3 text-sm">
+              <label for="terms" class="font-medium text-gray-300">
+                I agree to the
+                <a href="#" class="text-blue-400 hover:text-blue-300"
+                  >Terms and Conditions</a
+                >
+              </label>
+            </div>
+          </div>
+
+          <!-- Submit Button with Login Link Below -->
+          <div class="space-y-4">
+            <button
+              type="submit"
+              class="w-full py-4 px-6 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-lg shadow-lg transform transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50"
+            >
+              <span class="flex items-center justify-center">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5 mr-2"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+                Create Account
+              </span>
+            </button>
+
+            <div class="text-center">
+              <p class="text-sm text-gray-400">
+                Already have an account?
+                <a
+                  href="{% url 'login' %}"
+                  class="font-medium text-blue-400 hover:text-blue-300 transition duration-200"
+                >
+                  Login here
+                </a>
+              </p>
+            </div>
+          </div>
+        </form>
+
+        <!-- Social Registration -->
+        <div class="mt-8">
+          <div class="relative">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-gray-700"></div>
+            </div>
+            <div class="relative flex justify-center text-sm">
+              <span class="px-2 bg-gray-900/80 text-gray-400"
+                >Or sign up with</span
+              >
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-3">
+            <button
+              class="flex items-center justify-center py-2 px-4 border border-gray-700 rounded-md shadow-sm bg-gray-800 text-sm font-medium text-gray-300 hover:bg-gray-700 transition duration-200"
+            >
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M12.545 10.239v3.821h5.445c-0.712 2.315-2.647 3.972-5.445 3.972-3.332 0-6.033-2.701-6.033-6.032s2.701-6.032 6.033-6.032c1.498 0 2.866 0.549 3.921 1.453l2.814-2.814c-1.786-1.664-4.153-2.675-6.735-2.675-5.522 0-10 4.477-10 10s4.478 10 10 10c8.396 0 10-7.496 10-10 0-0.672-0.053-1.369-0.126-2.061h-9.874z"
+                />
+              </svg>
+              Google
+            </button>
+            <button
+              class="flex items-center justify-center py-2 px-4 border border-gray-700 rounded-md shadow-sm bg-gray-800 text-sm font-medium text-gray-300 hover:bg-gray-700 transition duration-200"
+            >
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"
+                />
+              </svg>
+              Facebook
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Input focus effects
+    const inputs = document.querySelectorAll("input");
+    inputs.forEach((input) => {
+      input.addEventListener("focus", function () {
+        this.classList.add("ring-2", "ring-blue-500");
+      });
+      input.addEventListener("blur", function () {
+        this.classList.remove("ring-2", "ring-blue-500");
+      });
+    });
+
+    // Button hover effect
+    const submitBtn = document.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.addEventListener("mouseenter", function () {
+        this.classList.add("shadow-xl");
+      });
+      submitBtn.addEventListener("mouseleave", function () {
+        this.classList.remove("shadow-xl");
+      });
+    }
+
+    // Initialize particles if available
+    if (typeof particlesJS !== "undefined") {
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#3b82f6" },
+          shape: { type: "circle" },
+          opacity: { value: 0.5, random: true },
+          size: { value: 3, random: true },
+          line_linked: {
+            enable: true,
+            distance: 150,
+            color: "#8b5cf6",
+            opacity: 0.4,
+            width: 1,
+          },
+          move: {
+            enable: true,
+            speed: 2,
+            direction: "none",
+            random: true,
+            straight: false,
+            out_mode: "out",
+          },
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: {
+            onhover: { enable: true, mode: "grab" },
+            onclick: { enable: true, mode: "push" },
+          },
+        },
+      });
+    }
+  });
+</script>
+{% endblock %}
